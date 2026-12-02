@@ -1,0 +1,166 @@
+{% macro render_breakdown(data) %}
+    {% set score = data.get("match_score", 0) %}
+    {% set reasons = data.get("rejection_reasons", []) %}
+    {% set keywords = data.get("missing_keywords", []) %}
+    {% set changes = data.get("required_changes", []) %}
+    {% set questions = data.get("interview_questions", []) %}
+
+    <!-- Match Score & KPI Strip -->
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <span class="text-xs font-semibold tracking-wider text-brand-500 uppercase">Evaluation Summary</span>
+                <h3 class="mt-1 text-xl font-bold text-gray-900 dark:text-white">ATS &amp; Role Match Score</h3>
+                <p class="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
+                    Direct comparison of your resume against the target Job Description.
+                </p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="inline-flex items-center rounded-full px-4 py-1.5 text-2xl font-bold
+                    {% if score >= 75 %}
+                        bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:ring-emerald-500/30
+                    {% elif score >= 45 %}
+                        bg-amber-50 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-400 dark:ring-amber-500/30
+                    {% else %}
+                        bg-rose-50 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-500/15 dark:text-rose-400 dark:ring-rose-500/30
+                    {% endif %}
+                ">
+                    {{ score }}%
+                </span>
+            </div>
+        </div>
+
+        <!-- Progress Track -->
+        <div class="mt-5 h-2.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+            <div
+                class="h-full rounded-full transition-all duration-500
+                    {% if score >= 75 %}bg-emerald-500{% elif score >= 45 %}bg-amber-500{% else %}bg-rose-500{% endif %}"
+                style="width: {{ score }}%;"
+            ></div>
+        </div>
+
+        <!-- 4 Metric Summary Tiles -->
+        <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-xl border border-gray-200 bg-gray-50 p-3.5 dark:border-gray-800 dark:bg-gray-900/60">
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Rejection Risks</p>
+                <p class="mt-1 text-xl font-bold text-gray-900 dark:text-white">{{ reasons|length }}</p>
+            </div>
+            <div class="rounded-xl border border-gray-200 bg-gray-50 p-3.5 dark:border-gray-800 dark:bg-gray-900/60">
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Missing Keywords</p>
+                <p class="mt-1 text-xl font-bold text-gray-900 dark:text-white">{{ keywords|length }}</p>
+            </div>
+            <div class="rounded-xl border border-gray-200 bg-gray-50 p-3.5 dark:border-gray-800 dark:bg-gray-900/60">
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Required Changes</p>
+                <p class="mt-1 text-xl font-bold text-gray-900 dark:text-white">{{ changes|length }}</p>
+            </div>
+            <div class="rounded-xl border border-gray-200 bg-gray-50 p-3.5 dark:border-gray-800 dark:bg-gray-900/60">
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Interview Questions</p>
+                <p class="mt-1 text-xl font-bold text-gray-900 dark:text-white">{{ questions|length }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Breakdown Grid -->
+    <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <!-- Rejection Reasons -->
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+            <div class="mb-4 flex items-center gap-2.5">
+                <span class="flex size-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                    </svg>
+                </span>
+                <h4 class="text-base font-semibold text-gray-900 dark:text-white">Rejection Reasons</h4>
+            </div>
+            {% if reasons %}
+                <ul class="space-y-2.5 text-sm text-gray-700 dark:text-gray-300">
+                    {% for item in reasons %}
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-rose-500"></span>
+                            <span>{{ item }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-sm text-gray-500 dark:text-gray-400">No major rejection risks flagged.</p>
+            {% endif %}
+        </div>
+
+        <!-- Missing Keywords -->
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+            <div class="mb-4 flex items-center gap-2.5">
+                <span class="flex size-8 items-center justify-center rounded-lg bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400">
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                    </svg>
+                </span>
+                <h4 class="text-base font-semibold text-gray-900 dark:text-white">Missing Keywords</h4>
+            </div>
+            {% if keywords %}
+                <div class="flex flex-wrap gap-2">
+                    {% for kw in keywords %}
+                        <span class="inline-flex items-center rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300">
+                            {{ kw }}
+                        </span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-sm text-gray-500 dark:text-gray-400">No critical missing keywords detected.</p>
+            {% endif %}
+        </div>
+
+        <!-- Required Changes -->
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 lg:col-span-2 dark:border-gray-800 dark:bg-white/[0.03]">
+            <div class="mb-4 flex items-center gap-2.5">
+                <span class="flex size-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400">
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                </span>
+                <h4 class="text-base font-semibold text-gray-900 dark:text-white">Required Changes</h4>
+            </div>
+            {% if changes %}
+                <ul class="space-y-2.5 text-sm text-gray-700 dark:text-gray-300">
+                    {% for change in changes %}
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-1 flex size-4 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
+                                <svg class="size-3" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                            </span>
+                            <span>{{ change }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-sm text-gray-500 dark:text-gray-400">No required changes listed.</p>
+            {% endif %}
+        </div>
+
+        <!-- Interview Questions -->
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 lg:col-span-2 dark:border-gray-800 dark:bg-white/[0.03]">
+            <div class="mb-4 flex items-center gap-2.5">
+                <span class="flex size-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                    </svg>
+                </span>
+                <h4 class="text-base font-semibold text-gray-900 dark:text-white">Likely Interview Questions</h4>
+            </div>
+            {% if questions %}
+                <ol class="space-y-3 text-sm text-gray-700 dark:text-gray-300">
+                    {% for q in questions %}
+                        <li class="flex items-start gap-3 rounded-xl border border-gray-100 bg-gray-50 p-3 dark:border-gray-800 dark:bg-gray-900/50">
+                            <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-500 text-xs font-semibold text-white">
+                                {{ loop.index }}
+                            </span>
+                            <span class="pt-0.5">{{ q }}</span>
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% else %}
+                <p class="text-sm text-gray-500 dark:text-gray-400">No interview questions generated.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}

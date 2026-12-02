@@ -1,0 +1,25 @@
+# Environment & secrets
+.env
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local SQLite database
+*.db
+*.sqlite3
+career_copilot.db
+
+# Cloned TailAdmin reference repository (contains its own .git)
+ui_reference/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/

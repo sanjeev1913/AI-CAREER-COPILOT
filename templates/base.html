@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Career Copilot{% endblock %}</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @custom-variant dark (&:where(.dark, .dark *));
+
+        @theme {
+            --font-outfit: "Outfit", sans-serif;
+            --color-brand-50: #ecf3ff;
+            --color-brand-100: #dde9ff;
+            --color-brand-200: #c2d6ff;
+            --color-brand-300: #9cb9ff;
+            --color-brand-400: #7592ff;
+            --color-brand-500: #465fff;
+            --color-brand-600: #3641f5;
+            --color-brand-700: #2a31d8;
+            --color-brand-800: #252dae;
+            --color-brand-900: #262e89;
+            --color-brand-950: #161950;
+            --shadow-theme-xs: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+            --shadow-theme-sm: 0px 1px 3px 0px rgba(16, 24, 40, 0.1), 0px 1px 2px 0px rgba(16, 24, 40, 0.06);
+            --shadow-theme-md: 0px 4px 8px -2px rgba(16, 24, 40, 0.1), 0px 2px 4px -2px rgba(16, 24, 40, 0.06);
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</head>
+<body
+    x-data="{
+        darkMode: JSON.parse(localStorage.getItem('darkMode')) ?? false,
+        sidebarToggle: false
+    }"
+    x-init="
+        document.documentElement.classList.toggle('dark', darkMode);
+        $watch('darkMode', value => {
+            localStorage.setItem('darkMode', JSON.stringify(value));
+            document.documentElement.classList.toggle('dark', value);
+        });
+    "
+    class="min-h-full bg-gray-50 font-outfit text-gray-800 antialiased dark:bg-gray-900 dark:text-white/90"
+>
+{% if session.get("user") and request.endpoint not in ("login", "signup", "forgot_password") %}
+    <!-- Authenticated TailAdmin App Layout -->
+    <div class="flex min-h-screen overflow-x-hidden">
+        <!-- Mobile Backdrop -->
+        <div
+            x-cloak
+            x-show="sidebarToggle"
+            x-transition.opacity
+            @click="sidebarToggle = false"
+            class="fixed inset-0 z-40 bg-gray-900/50 backdrop-blur-xs xl:hidden"
+        ></div>
+
+        <!-- Sidebar -->
+        <aside
+            :class="sidebarToggle ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'"
+            class="fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col border-r border-gray-200 bg-white px-5 transition-transform duration-300 xl:static dark:border-gray-800 dark:bg-gray-950"
+            aria-label="Sidebar Navigation"
+        >
+            <!-- Brand Header -->
+            <div class="flex items-center justify-between py-6">
+                <a href="/dashboard" class="flex items-center gap-3">
+                    <span class="flex size-9 items-center justify-center rounded-xl bg-brand-500 text-white shadow-theme-sm">
+                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </span>
+                    <span class="text-lg font-bold tracking-tight text-gray-900 dark:text-white">AI Career Copilot</span>
+                </a>
+                <button
+                    type="button"
+                    @click="sidebarToggle = false"
+                    class="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 xl:hidden dark:text-gray-400 dark:hover:bg-gray-800"
+                    aria-label="Close Sidebar"
+                >
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Navigation -->
+            <div class="no-scrollbar flex flex-1 flex-col overflow-y-auto">
+                <nav class="space-y-6">
+                    <div>
+                        <h3 class="mb-3 px-3 text-xs font-semibold tracking-wider text-gray-400 uppercase">Menu</h3>
+                        <ul class="space-y-1.5">
+                            <li>
+                                <a href="/dashboard" class="menu-item {{ 'menu-item-active' if request.path == '/dashboard' else 'menu-item-inactive' }}">
+                                    <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
+                                    </svg>
+                                    <span>Dashboard</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="/history" class="menu-item {{ 'menu-item-active' if request.path == '/history' else 'menu-item-inactive' }}">
+                                    <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span>History</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="mb-3 px-3 text-xs font-semibold tracking-wider text-gray-400 uppercase">Account</h3>
+                        <ul class="space-y-1.5">
+                            <li>
+                                <a href="/logout" class="menu-item menu-item-inactive text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-500/10">
+                                    <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                    </svg>
+                                    <span>Logout</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Sidebar Promo/Tip Box -->
+            <div class="mb-5 rounded-2xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-white/[0.03]">
+                <p class="text-xs font-semibold text-gray-800 dark:text-white">Dual-Upload Enabled</p>
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    Supports PDF, DOCX, and PNG/JPG screenshots via Gemini Vision OCR.
+                </p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex min-w-0 flex-1 flex-col">
+            <!-- Top Header -->
+            <header class="sticky top-0 z-30 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3.5 sm:px-6 dark:border-gray-800 dark:bg-gray-900">
+                <div class="flex items-center gap-3">
+                    <button
+                        type="button"
+                        @click="sidebarToggle = !sidebarToggle"
+                        aria-label="Toggle Sidebar"
+                        class="inline-flex size-10 items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-gray-800 xl:hidden dark:border-gray-800 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                    >
+                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                    <span class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                        {% block page_heading %}Workspace{% endblock %}
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <!-- Dark Mode Toggle -->
+                    <button
+                        type="button"
+                        @click="darkMode = !darkMode"
+                        aria-label="Toggle Dark Mode"
+                        class="inline-flex size-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition hover:bg-gray-100 hover:text-gray-800 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                    >
+                        <svg x-show="darkMode" x-cloak class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <svg x-show="!darkMode" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    </button>
+
+                    <!-- User Pill -->
+                    <div class="flex items-center gap-2.5 rounded-full border border-gray-200 bg-gray-50 py-1.5 pr-3.5 pl-2 dark:border-gray-800 dark:bg-white/[0.03]">
+                        <span class="flex size-7 items-center justify-center rounded-full bg-brand-500 text-xs font-semibold text-white uppercase">
+                            {{ session.get("user", "U")[0] }}
+                        </span>
+                        <span class="hidden max-w-48 truncate text-sm font-medium text-gray-700 sm:inline dark:text-gray-300">
+                            {{ session.get("user") }}
+                        </span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="border-t border-gray-200 bg-white px-6 py-4 text-center text-xs text-gray-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400">
+                &copy; 2026 AI Career Copilot
+            </footer>
+        </div>
+    </div>
+{% else %}
+    <!-- Full-Width TailAdmin Auth Layout -->
+    <div class="relative min-h-screen bg-white dark:bg-gray-900">
+        {% block auth_content %}{% endblock %}
+
+        <!-- Floating Dark Mode Toggle -->
+        <button
+            type="button"
+            @click="darkMode = !darkMode"
+            aria-label="Toggle Dark Mode"
+            class="fixed right-6 bottom-6 z-50 inline-flex size-12 items-center justify-center rounded-full bg-brand-500 text-white shadow-theme-md transition hover:bg-brand-600"
+        >
+            <svg x-show="darkMode" x-cloak class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg x-show="!darkMode" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+        </button>
+    </div>
+{% endif %}
+</body>
+</html>
